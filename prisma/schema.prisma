@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String       @id @default(cuid())
+  username     String       @unique
+  firstName    String
+  lastName     String
+  email        String       @unique
+  passwordHash String
+  createdAt    DateTime     @default(now())
+  gamesCreated Game[]       @relation("creator")
+  gamePlayers  GamePlayer[]
+  scores       Score[]
+  posts        GamePost[]
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  latitude    Float
+  longitude   Float
+  address     String?
+  osmId       String?  @unique
+  idiscId     String?
+  holeCount   Int?
+  createdAt   DateTime @default(now())
+  layouts     Layout[]
+  games       Game[]
+}
+
+model Layout {
+  id          String   @id @default(cuid())
+  courseId    String
+  name        String
+  description String?
+  holeCount   Int
+  source      String?
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  holes       Hole[]
+  games       Game[]
+}
+
+model Hole {
+  id       String  @id @default(cuid())
+  layoutId String
+  number   Int
+  par      Int
+  name     String?
+  startLat Float?
+  startLng Float?
+  endLat   Float?
+  endLng   Float?
+  layout   Layout  @relation(fields: [layoutId], references: [id], onDelete: Cascade)
+  scores   Score[]
+}
+
+model Game {
+  id         String     @id @default(cuid())
+  courseId   String
+  layoutId   String
+  creatorId  String
+  status     GameStatus @default(ACTIVE)
+  createdAt  DateTime   @default(now())
+  finishedAt DateTime?
+  course     Course       @relation(fields: [courseId], references: [id])
+  layout     Layout       @relation(fields: [layoutId], references: [id])
+  creator    User         @relation("creator", fields: [creatorId], references: [id])
+  players    GamePlayer[]
+  scores     Score[]
+  post       GamePost?
+}
+
+model GamePlayer {
+  id       String   @id @default(cuid())
+  gameId   String
+  userId   String
+  joinedAt DateTime @default(now())
+  game     Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id])
+
+  @@unique([gameId, userId])
+}
+
+model Score {
+  id         String   @id @default(cuid())
+  gameId     String
+  userId     String
+  holeId     String
+  holeNumber Int
+  strokes    Int
+  updatedAt  DateTime @updatedAt
+  game       Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id])
+  hole       Hole     @relation(fields: [holeId], references: [id])
+
+  @@unique([gameId, userId, holeId])
+}
+
+model GamePost {
+  id        String   @id @default(cuid())
+  gameId    String   @unique
+  authorId  String
+  caption   String?
+  photoUrl  String?
+  createdAt DateTime @default(now())
+  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id])
+}
+
+enum GameStatus {
+  ACTIVE
+  FINISHED
+}
