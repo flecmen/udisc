@@ -5,13 +5,13 @@ import { defineConfig } from "vitest/config";
 const workspaceRoot = fileURLToPath(new URL(".", import.meta.url));
 
 export default defineConfig({
-  test: {
-    environment: "node",
-    include: ["tests/**/*.test.ts"],
-  },
-  resolve: {
-    alias: {
-      "@": path.resolve(workspaceRoot, "src"),
+    test: {
+        environment: "node",
+        include: ["tests/**/*.test.ts"],
     },
-  },
+    resolve: {
+        alias: {
+            "@": path.resolve(workspaceRoot, "src"),
+        },
+    },
 });

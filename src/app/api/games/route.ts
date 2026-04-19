@@ -9,6 +9,46 @@ const createGameSchema = z.object({
   playerIds: z.array(z.string()).default([]),
 });
 
+async function ensureLayoutHasHoles(layoutId: string) {
+  const layout = await prisma.layout.findUnique({
+    where: { id: layoutId },
+    include: {
+      holes: {
+        select: { id: true },
+        orderBy: { number: "asc" },
+      },
+    },
+  });
+
+  if (!layout) {
+    return null;
+  }
+
+  if (layout.holes.length > 0) {
+    return layout;
+  }
+
+  const fallbackHoleCount = Math.max(layout.holeCount, 1);
+
+  await prisma.hole.createMany({
+    data: Array.from({ length: fallbackHoleCount }, (_, index) => ({
+      layoutId: layout.id,
+      number: index + 1,
+      par: 3,
+    })),
+  });
+
+  return prisma.layout.findUnique({
+    where: { id: layoutId },
+    include: {
+      holes: {
+        select: { id: true },
+        orderBy: { number: "asc" },
+      },
+    },
+  });
+}
+
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -20,6 +60,11 @@ export async function POST(req: NextRequest) {
   }
 
   const { courseId, layoutId, playerIds } = parsed.data;
+
+  const layout = await ensureLayoutHasHoles(layoutId);
+  if (!layout || layout.courseId !== courseId) {
+    return NextResponse.json({ error: "Invalid course/layout combination" }, { status: 400 });
+  }
 
   const allPlayerIds = Array.from(new Set([session.user.id, ...playerIds]));
 

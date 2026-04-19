@@ -196,7 +196,7 @@ function normalizeName(name: string) {
   return name.toLowerCase()
     .replace(/disc.?golf/gi, "")
     .replace(/h\u0159i\u0161t\u011b|hriste|park|course|kurz/gi, "")
-  .replace(/[^\w\s]/g, "")
+    .replace(/[^\w\s]/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -413,27 +413,27 @@ async function saveCourse(courseRef: CourseRef, detail: { description?: string; 
 
   const course = existingByIdisc
     ? await prisma.course.update({
-        where: { id: existingByIdisc.id },
-        data: {
-          name: courseRef.name,
-          description: detail.description,
-          latitude: coords.lat,
-          longitude: coords.lng,
-          holeCount,
-          osmId: safeOsmId ?? existingByIdisc.osmId ?? null,
-        },
-      })
+      where: { id: existingByIdisc.id },
+      data: {
+        name: courseRef.name,
+        description: detail.description,
+        latitude: coords.lat,
+        longitude: coords.lng,
+        holeCount,
+        osmId: safeOsmId ?? existingByIdisc.osmId ?? null,
+      },
+    })
     : await prisma.course.create({
-        data: {
-          name: courseRef.name,
-          description: detail.description,
-          latitude: coords.lat,
-          longitude: coords.lng,
-          idiscId: courseRef.idiscId,
-          holeCount,
-          ...(safeOsmId ? { osmId: safeOsmId } : {}),
-        },
-      });
+      data: {
+        name: courseRef.name,
+        description: detail.description,
+        latitude: coords.lat,
+        longitude: coords.lng,
+        idiscId: courseRef.idiscId,
+        holeCount,
+        ...(safeOsmId ? { osmId: safeOsmId } : {}),
+      },
+    });
 
   for (const layoutData of detail.layouts) {
     const existingLayout = await prisma.layout.findFirst({

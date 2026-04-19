@@ -29,6 +29,10 @@ function NewGameForm() {
 
   const selectedCourse = courses.find((c) => c.id === selectedCourseId);
 
+  function getLayoutHoleCount(layout: Layout) {
+    return layout.holes.length || layout.holeCount;
+  }
+
   useEffect(() => {
     if (!playerSearch.trim()) return;
     const timer = setTimeout(() => {
@@ -106,7 +110,7 @@ function NewGameForm() {
                   }`}
                 >
                   <div className="font-medium">{l.name}</div>
-                  <div className="text-xs text-gray-400 mt-0.5">{l.holeCount} holes</div>
+                  <div className="text-xs text-gray-400 mt-0.5">{getLayoutHoleCount(l)} holes</div>
                 </button>
               ))}
             </div>
